@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>港中深招生智能体小程序原型</title>
+    <style>
+      :root {
+        --bg: #eef2f7;
+        --ink: #142338;
+        --muted: #667892;
+        --navy: #15355f;
+        --navy-2: #0f2746;
+        --gold: #d7b368;
+        --gold-soft: #f3e7c6;
+        --card: rgba(255, 255, 255, 0.92);
+        --line: rgba(20, 35, 56, 0.08);
+        --soft: #edf2fa;
+        --shadow: 0 28px 80px rgba(20, 35, 56, 0.16);
+        --radius: 28px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+          sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(215, 179, 104, 0.25), transparent 18%),
+          radial-gradient(circle at right 12% top 12%, rgba(21, 53, 95, 0.16), transparent 20%),
+          linear-gradient(180deg, #f7f9fc 0%, #edf2f8 100%);
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .page {
+        width: min(1320px, calc(100% - 24px));
+        margin: 0 auto;
+        padding: 24px 0 42px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+
+      .title-wrap h1 {
+        margin: 0 0 8px;
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+      }
+
+      .title-wrap p,
+      .muted,
+      .mini,
+      .nav-note {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .chip {
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.76);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 24px;
+      }
+
+      .sidebar,
+      .panel {
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        box-shadow: var(--shadow);
+        border-radius: var(--radius);
+        backdrop-filter: blur(10px);
+      }
+
+      .sidebar {
+        padding: 20px;
+        position: sticky;
+        top: 20px;
+      }
+
+      .sidebar h2 {
+        margin: 0 0 14px;
+        font-size: 1.1rem;
+      }
+
+      .nav-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .nav-btn {
+        text-align: left;
+        padding: 14px 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        color: var(--muted);
+        transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+      }
+
+      .nav-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .nav-btn.active {
+        background: linear-gradient(135deg, var(--navy), var(--navy-2));
+        color: #fff;
+      }
+
+      .content {
+        min-height: 860px;
+      }
+
+      .panel {
+        padding: 24px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .panel-head h3 {
+        margin: 0 0 8px;
+        font-size: 1.5rem;
+      }
+
+      .device-wrap {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+
+      .device {
+        width: 360px;
+        min-height: 760px;
+        padding: 14px;
+        border-radius: 38px;
+        background: linear-gradient(180deg, #1c2736, #0f1621);
+        box-shadow: 0 34px 90px rgba(18, 28, 43, 0.24);
+      }
+
+      .screen {
+        min-height: 732px;
+        border-radius: 28px;
+        overflow: hidden;
+        position: relative;
+        background:
+          radial-gradient(circle at top right, rgba(215, 179, 104, 0.2), transparent 20%),
+          linear-gradient(180deg, #fefefe 0%, #f4f7fb 100%);
+      }
+
+      .status {
+        padding: 14px 18px 8px;
+        display: flex;
+        justify-content: space-between;
+        color: #344760;
+        font-size: 0.84rem;
+      }
+
+      .app-body {
+        padding: 14px 16px 96px;
+      }
+
+      .hero-card,
+      .card,
+      .small-card,
+      .list-card,
+      .teacher-card,
+      .bubble {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow: 0 16px 40px rgba(20, 35, 56, 0.08);
+      }
+
+      .hero-card {
+        padding: 20px;
+        color: #fff;
+        background:
+          linear-gradient(145deg, rgba(21, 53, 95, 0.97), rgba(15, 39, 70, 0.96)),
+          var(--card);
+      }
+
+      .hero-card h4,
+      .card h4,
+      .list-card h4,
+      .teacher-card h4 {
+        margin: 0 0 10px;
+      }
+
+      .hero-card p,
+      .card p,
+      .small-card p,
+      .teacher-card p {
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .quick-grid,
+      .metric-grid,
+      .two-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 14px;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .two-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .quick {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .section {
+        margin-top: 14px;
+      }
+
+      .card,
+      .small-card,
+      .list-card,
+      .teacher-card {
+        padding: 16px;
+      }
+
+      .metric {
+        padding: 14px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fffdfa, #f5ecd8);
+        border: 1px solid rgba(215, 179, 104, 0.26);
+        color: var(--ink);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 1.25rem;
+        margin-bottom: 6px;
+      }
+
+      .entry,
+      .teacher-entry,
+      .school-row {
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(20, 35, 56, 0.08);
+      }
+
+      .entry:last-child,
+      .teacher-entry:last-child,
+      .school-row:last-child {
+        border-bottom: 0;
+      }
+
+      .entry strong,
+      .teacher-entry strong,
+      .school-row strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .tag {
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(21, 53, 95, 0.08);
+        color: var(--navy);
+        font-size: 0.8rem;
+      }
+
+      .tag.gold {
+        background: rgba(215, 179, 104, 0.18);
+        color: #86621c;
+      }
+
+      .form-row {
+        margin-top: 12px;
+      }
+
+      .label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: #40546b;
+      }
+
+      .input,
+      .select,
+      .textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        background: rgba(255, 255, 255, 0.92);
+      }
+
+      .textarea {
+        min-height: 86px;
+        resize: none;
+      }
+
+      .cta-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        padding: 12px 14px;
+        border-radius: 16px;
+        transition: transform 140ms ease;
+      }
+
+      .btn-primary:hover,
+      .btn-secondary:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--navy), var(--navy-2));
+        color: #fff;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        color: var(--ink);
+      }
+
+      .bubbles {
+        display: grid;
+        gap: 10px;
+      }
+
+      .bubble {
+        padding: 12px 14px;
+      }
+
+      .bubble.me {
+        color: #fff;
+        background: linear-gradient(135deg, rgba(21, 53, 95, 0.96), rgba(15, 39, 70, 0.96));
+      }
+
+      .voice-bar {
+        margin-top: 12px;
+        padding: 14px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: linear-gradient(135deg, rgba(215, 179, 104, 0.24), rgba(21, 53, 95, 0.1));
+      }
+
+      .voice-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, #c59b43, #9e7629);
+      }
+
+      .bottom-tab {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        padding: 12px 10px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+
+      .tab {
+        text-align: center;
+        padding: 10px 6px;
+        border-radius: 16px;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .tab.active {
+        background: rgba(21, 53, 95, 0.08);
+        color: var(--navy);
+        font-weight: 600;
+      }
+
+      .view {
+        display: none;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .notes {
+        flex: 1;
+        min-width: 280px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .note {
+        padding: 16px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(20, 35, 56, 0.08);
+      }
+
+      .note h4 {
+        margin: 0 0 8px;
+      }
+
+      .mini-flow {
+        display: grid;
+        gap: 10px;
+      }
+
+      .mini-step {
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid rgba(20, 35, 56, 0.08);
+      }
+
+      @media (max-width: 1100px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .sidebar {
+          position: static;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .page {
+          width: min(100% - 16px, 1320px);
+          padding-top: 16px;
+        }
+
+        .header {
+          flex-direction: column;
+        }
+
+        .chip-row {
+          justify-content: flex-start;
+        }
+
+        .device {
+          width: 100%;
+        }
+
+        .metric-grid,
+        .quick-grid,
+        .two-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div class="title-wrap">
+          <h1>港中深招生智能体<br />小程序原型</h1>
+          <p>围绕国际化、书院制、奖学金、升学与家长敏感问题设计的移动端招生交互原型。</p>
+        </div>
+        <div class="chip-row">
+          <div class="chip">国际化导向</div>
+          <div class="chip">家长决策友好</div>
+          <div class="chip">语音咨询</div>
+          <div class="chip">老师轻工作台</div>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <h2>页面导航</h2>
+          <div class="nav-list">
+            <button class="nav-btn active" data-view="home">首页</button>
+            <button class="nav-btn" data-view="quiz">测一测</button>
+            <button class="nav-btn" data-view="report">报告页</button>
+            <button class="nav-btn" data-view="chat">咨询页</button>
+            <button class="nav-btn" data-view="teacher">老师端</button>
+          </div>
+          <p class="nav-note" style="margin-top: 14px">
+            左侧切换页面，右侧展示对应小程序界面和该页设计目的。
+          </p>
+        </aside>
+
+        <main class="content">
+          <section id="home" class="view active">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>首页</h3>
+                  <p class="muted">第一屏先回答“港中深适合什么样的学生和家庭”。</p>
+                </div>
+                <div class="chip">考生 / 家长默认入口</div>
+              </div>
+              <div class="device-wrap">
+                <div class="device">
+                  <div class="screen">
+                    <div class="status"><span>9:41</span><span>5G 87%</span></div>
+                    <div class="app-body">
+                      <div class="hero-card">
+                        <h4>香港中文大学（深圳）招生智能体</h4>
+                        <p>快速判断适配度，理解学院与书院制，查看奖学金、升学路径和报考建议。</p>
+                        <div class="quick-grid">
+                          <div class="quick">快速测一测</div>
+                          <div class="quick">咨询招生老师</div>
+                          <div class="quick">了解学院方向</div>
+                          <div class="quick">查看奖学金</div>
+                        </div>
+                      </div>
+
+                      <div class="section card">
+                        <h4>为什么考虑港中深</h4>
+                        <div class="entry">
+                          <strong>国际化培养与学习环境</strong>
+                          <p class="mini">适合看重英语环境、跨文化体验和全球视野的学生。</p>
+                        </div>
+                        <div class="entry">
+                          <strong>书院制与综合成长</strong>
+                          <p class="mini">把学术训练、校园生活和成长支持讲清楚，降低家长理解门槛。</p>
+                        </div>
+                      </div>
+
+                      <div class="section card">
+                        <h4>热门方向</h4>
+                        <div class="tag-row">
+                          <span class="tag">人工智能</span>
+                          <span class="tag">金融科技</span>
+                          <span class="tag">数据科学</span>
+                          <span class="tag gold">商科</span>
+                        </div>
+                      </div>
+
+                      <div class="section list-card">
+                        <h4>近期活动</h4>
+                        <div class="entry">
+                          <strong>湖北家长线上说明会</strong>
+                          <p class="mini">重点讲书院制、奖学金、升学去向和报考路径。</p>
+                        </div>
+                        <div class="entry">
+                          <strong>国际化学习环境专场</strong>
+                          <p class="mini">面向担心英语适应和课程强度的家庭。</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="bottom-tab">
+                      <div class="tab active">首页</div>
+                      <div class="tab">测一测</div>
+                      <div class="tab">咨询</div>
+                      <div class="tab">我的</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notes">
+                  <div class="note">
+                    <h4>首页目标</h4>
+                    <p>先建立品牌气质，再把“国际化”“书院制”“奖学金”“升学”四个核心卖点放到首屏可理解的位置。</p>
+                  </div>
+                  <div class="note">
+                    <h4>关键入口</h4>
+                    <div class="mini-flow">
+                      <div class="mini-step">快速测一测：收集基础信息并生成适配建议</div>
+                      <div class="mini-step">咨询招生老师：适合家长对费用、英语环境、升学有疑问时进入</div>
+                      <div class="mini-step">活动入口：说明会、开放日、学院专场</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="quiz" class="view">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>测一测页</h3>
+                  <p class="muted">除了成绩和兴趣，还要显式采集家长最关心的决策维度。</p>
+                </div>
+                <div class="chip">线索初筛</div>
+              </div>
+              <div class="device-wrap">
+                <div class="device">
+                  <div class="screen">
+                    <div class="status"><span>9:41</span><span>5G 87%</span></div>
+                    <div class="app-body">
+                      <div class="card">
+                        <h4>港中深适配度快速测评</h4>
+                        <p>输入基础信息，30 秒获得摘要版建议。</p>
+
+                        <div class="form-row">
+                          <label class="label">省份</label>
+                          <div class="select">湖北</div>
+                        </div>
+                        <div class="form-row">
+                          <label class="label">选科组合</label>
+                          <div class="select">物理 + 化学 + 生物</div>
+                        </div>
+                        <div class="form-row">
+                          <label class="label">高考分数 / 位次</label>
+                          <div class="input">643 / 5100</div>
+                        </div>
+                        <div class="form-row">
+                          <label class="label">感兴趣方向</label>
+                          <div class="textarea">数据科学、人工智能、经济管理</div>
+                        </div>
+                        <div class="form-row">
+                          <label class="label">最关注什么</label>
+                          <div class="select">国际化 + 升学路径</div>
+                        </div>
+                        <div class="form-row">
+                          <label class="label">是否关注奖学金 / 费用</label>
+                          <div class="select">是，比较关注</div>
+                        </div>
+
+                        <div class="cta-row">
+                          <button class="btn-primary">生成建议报告</button>
+                          <button class="btn-secondary">看示例</button>
+                        </div>
+                      </div>
+
+                      <div class="section small-card">
+                        <h4 style="margin: 0 0 8px">隐私提示</h4>
+                        <p>成绩、位次、兴趣和联系方式仅用于个性化建议与招生咨询，提交前会明确告知用途。</p>
+                      </div>
+                    </div>
+                    <div class="bottom-tab">
+                      <div class="tab">首页</div>
+                      <div class="tab active">测一测</div>
+                      <div class="tab">咨询</div>
+                      <div class="tab">我的</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notes">
+                  <div class="note">
+                    <h4>采集重点</h4>
+                    <p>港中深这类场景不能只采成绩。是否关注英语环境、奖学金、升学和培养风格，会直接影响报考概率。</p>
+                  </div>
+                  <div class="note">
+                    <h4>进入老师端的标签</h4>
+                    <div class="mini-flow">
+                      <div class="mini-step">国际化关注型</div>
+                      <div class="mini-step">费用敏感型</div>
+                      <div class="mini-step">升学导向型</div>
+                      <div class="mini-step">需要重点解释书院制的家庭</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="report" class="view">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>报告页</h3>
+                  <p class="muted">摘要页重点解释“适不适合”和“为什么”。</p>
+                </div>
+                <div class="chip">家长友好版</div>
+              </div>
+              <div class="device-wrap">
+                <div class="device">
+                  <div class="screen">
+                    <div class="status"><span>9:41</span><span>5G 87%</span></div>
+                    <div class="app-body">
+                      <div class="hero-card">
+                        <h4>你的港中深适配结果</h4>
+                        <div class="metric-grid" style="margin-top: 14px">
+                          <div class="metric">
+                            <strong>69%</strong>
+                            报考概率
+                          </div>
+                          <div class="metric">
+                            <strong>A</strong>
+                            学校适配度
+                          </div>
+                          <div class="metric">
+                            <strong>3</strong>
+                            推荐方向
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="section card">
+                        <h4>推荐方向</h4>
+                        <div class="entry">
+                          <strong>数据科学 / 人工智能相关</strong>
+                          <p class="mini">与学生兴趣和国际化培养偏好匹配，但需重点关注课程强度与竞争热度。</p>
+                        </div>
+                        <div class="entry">
+                          <strong>经管交叉方向</strong>
+                          <p class="mini">如果家庭重视商科视野、国际化和未来深造，可作为重点比较路径。</p>
+                        </div>
+                      </div>
+
+                      <div class="section card">
+                        <h4>一屏对比</h4>
+                        <div class="school-row">
+                          <strong>港中深</strong>
+                          <p class="mini">国际化、书院制、家长关注奖学金与费用、适合主动性强的学生。</p>
+                        </div>
+                        <div class="school-row">
+                          <strong>南方科技大学</strong>
+                          <p class="mini">科研导向更强，培养气质不同，适合看重理工创新路径的学生。</p>
+                        </div>
+                        <div class="school-row">
+                          <strong>华中科技大学</strong>
+                          <p class="mini">体系化和综合声誉强，适合作为更传统的高水平综合型对照。</p>
+                        </div>
+                      </div>
+
+                      <div class="section two-grid">
+                        <div class="small-card">
+                          <h4 style="margin: 0 0 8px">书院制说明</h4>
+                          <p>用一张卡解释校园生活、导师支持与综合成长。</p>
+                        </div>
+                        <div class="small-card">
+                          <h4 style="margin: 0 0 8px">奖学金提示</h4>
+                          <p>针对费用敏感型家庭提供清晰入口和说明。</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="bottom-tab">
+                      <div class="tab">首页</div>
+                      <div class="tab active">测一测</div>
+                      <div class="tab">咨询</div>
+                      <div class="tab">我的</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notes">
+                  <div class="note">
+                    <h4>报告表达重点</h4>
+                    <p>不要只讲“好不好”，要解释“适不适合什么样的学生”。这类学校的转化很依赖价值观匹配。</p>
+                  </div>
+                  <div class="note">
+                    <h4>后续动作</h4>
+                    <div class="mini-flow">
+                      <div class="mini-step">查看完整版报告</div>
+                      <div class="mini-step">预约家长说明会</div>
+                      <div class="mini-step">和招生老师一对一沟通奖学金与学院方向</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="chat" class="view">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>咨询页</h3>
+                  <p class="muted">家长问题通常更具体，所以要给高频问题快捷入口。</p>
+                </div>
+                <div class="chip">语音咨询</div>
+              </div>
+              <div class="device-wrap">
+                <div class="device">
+                  <div class="screen">
+                    <div class="status"><span>9:41</span><span>5G 87%</span></div>
+                    <div class="app-body">
+                      <div class="bubbles">
+                        <div class="bubble me">
+                          家里比较关注费用和未来读研，如果孩子英语中上，港中深适合吗？
+                        </div>
+                        <div class="bubble">
+                          这类情况需要重点看三个问题：一是孩子对国际化学习环境是否接受；二是家庭对费用与奖学金的预期；三是是否看重未来升学和跨文化发展。
+                        </div>
+                        <div class="bubble">
+                          你可以继续看：
+                          <div class="tag-row">
+                            <span class="tag">奖学金说明</span>
+                            <span class="tag">英语环境适应</span>
+                            <span class="tag">升学去向</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="voice-bar">
+                        <div>
+                          <strong>长按说话</strong>
+                          <p class="mini">适合家长直接提问“费用”“英语环境”“值不值得报”等问题。</p>
+                        </div>
+                        <div class="voice-btn">🎙</div>
+                      </div>
+
+                      <div class="section card">
+                        <h4>快捷问题</h4>
+                        <div class="tag-row">
+                          <span class="tag">奖学金有哪些</span>
+                          <span class="tag">英语要求高吗</span>
+                          <span class="tag">书院制是什么</span>
+                          <span class="tag gold">和南科大怎么选</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="bottom-tab">
+                      <div class="tab">首页</div>
+                      <div class="tab">测一测</div>
+                      <div class="tab active">咨询</div>
+                      <div class="tab">我的</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notes">
+                  <div class="note">
+                    <h4>咨询页目标</h4>
+                    <p>把家长的真实担忧沉淀成结构化标签，比如费用敏感、英语适应担忧、升学导向强，再回流到老师端。</p>
+                  </div>
+                  <div class="note">
+                    <h4>适合追问的问题</h4>
+                    <div class="mini-flow">
+                      <div class="mini-step">更看重国际化还是性价比</div>
+                      <div class="mini-step">是否想走商科或数据科学方向</div>
+                      <div class="mini-step">是否愿意参加说明会或开放日</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="teacher" class="view">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>老师端轻工作台</h3>
+                  <p class="muted">重点不是看更多线索，而是判断哪些家庭真正适合港中深。</p>
+                </div>
+                <div class="chip">招生老师视图</div>
+              </div>
+              <div class="device-wrap">
+                <div class="device">
+                  <div class="screen">
+                    <div class="status"><span>9:41</span><span>5G 87%</span></div>
+                    <div class="app-body">
+                      <div class="hero-card">
+                        <h4>老师轻工作台</h4>
+                        <div class="metric-grid" style="margin-top: 14px">
+                          <div class="metric">
+                            <strong>31</strong>
+                            今日重点
+                          </div>
+                          <div class="metric">
+                            <strong>12</strong>
+                            费用敏感型
+                          </div>
+                          <div class="metric">
+                            <strong>74%</strong>
+                            高适配线索
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="section teacher-card">
+                        <h4>优先跟进名单</h4>
+                        <div class="teacher-entry">
+                          <strong>王同学 · 武汉 · 商科/数据科学 · 81%</strong>
+                          <p class="mini">家长连续两次查看奖学金和升学去向，建议一对一解释学院方向与费用回报。</p>
+                        </div>
+                        <div class="teacher-entry">
+                          <strong>刘同学 · 襄阳 · AI 方向 · 66%</strong>
+                          <p class="mini">学生兴趣匹配，但家长担心英语环境，建议推送适应支持说明。</p>
+                        </div>
+                      </div>
+
+                      <div class="section teacher-card">
+                        <h4>今日待办</h4>
+                        <div class="teacher-entry">
+                          <strong>说明会后二次触达</strong>
+                          <p class="mini">优先触达看过直播但未完成留资的家庭。</p>
+                        </div>
+                        <div class="teacher-entry">
+                          <strong>奖学金问询集中回复</strong>
+                          <p class="mini">整理一版家长最关心的费用与资助问答卡片。</p>
+                        </div>
+                      </div>
+
+                      <div class="cta-row">
+                        <button class="btn-primary">一键联系</button>
+                        <button class="btn-secondary">记录备注</button>
+                      </div>
+                    </div>
+                    <div class="bottom-tab">
+                      <div class="tab">首页</div>
+                      <div class="tab">测一测</div>
+                      <div class="tab">咨询</div>
+                      <div class="tab active">我的</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="notes">
+                  <div class="note">
+                    <h4>老师端判断逻辑</h4>
+                    <p>港中深的高意向线索，不只是“分数够不够”，而是学生和家庭是否认同培养方式并接受费用与路径预期。</p>
+                  </div>
+                  <div class="note">
+                    <h4>最重要的标签</h4>
+                    <div class="mini-flow">
+                      <div class="mini-step">国际化高接受度</div>
+                      <div class="mini-step">奖学金敏感</div>
+                      <div class="mini-step">升学导向强</div>
+                      <div class="mini-step">需解释英语和书院制</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      const navButtons = document.querySelectorAll(".nav-btn");
+      const views = document.querySelectorAll(".view");
+
+      function showView(id) {
+        navButtons.forEach((button) => {
+          button.classList.toggle("active", button.dataset.view === id);
+        });
+        views.forEach((view) => {
+          view.classList.toggle("active", view.id === id);
+        });
+      }
+
+      navButtons.forEach((button) => {
+        button.addEventListener("click", () => showView(button.dataset.view));
+      });
+    </script>
+  </body>
+</html>
